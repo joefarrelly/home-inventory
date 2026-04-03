@@ -2,7 +2,13 @@
 
 A household inventory management app for tracking items, stock levels, purchase history, and chores. Built with React and deployable as a Home Assistant add-on. Primarily used as a native Android app.
 
+## Why I Built This
+
+I needed a way to track household consumables, compare prices across shops, and get notified when items were running low. Existing solutions were either too complex or didn't integrate with my Home Assistant setup. This app started as a Home Assistant add-on and evolved into a multi-platform solution with Android support for on-the-go inventory updates.
+
 ## Features
+
+Multi-platform household inventory management with web, Android, and Home Assistant deployment options.
 
 - **Inventory tracking** — add items with categories, locations, and units
 - **Stock management** — add/remove stock with quantity and price tracking
@@ -14,6 +20,12 @@ A household inventory management app for tracking items, stock levels, purchase 
 - **Backup/restore** — export and import your data as JSON
 - **Android APK** — native Android wrapper via Capacitor
 - **Home Assistant** — deploy as an HA add-on with persistent storage
+
+## Deployment Options
+
+**Web App** — Run locally with `npm run dev:full` for development
+**Android App** — Native Android APK via Capacitor for mobile inventory management
+**Home Assistant Add-on** — Deploy as HA add-on with persistent storage and dashboard integration
 
 ## Tech Stack
 
