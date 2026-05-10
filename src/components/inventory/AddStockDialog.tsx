@@ -29,6 +29,7 @@ interface AddStockDialogProps {
   itemName: string;
   shops: Shop[];
   onConfirm: (quantity: number, unitPrice: number, shopId: string, isInitialStock?: boolean) => void;
+  financeEnabled?: boolean;
 }
 
 export function AddStockDialog({
@@ -37,6 +38,7 @@ export function AddStockDialog({
   itemName,
   shops,
   onConfirm,
+  financeEnabled = true,
 }: AddStockDialogProps) {
   const [quantity, setQuantity] = useState('1');
   const [unitPrice, setUnitPrice] = useState('');
@@ -107,8 +109,8 @@ export function AddStockDialog({
     const qty = parseInt(quantity, 10);
     const price = parseFloat(unitPrice) || 0;
 
-    if (qty > 0 && (isInitialStock || shopId)) {
-      onConfirm(qty, price, shopId, isInitialStock);
+    if (qty > 0 && (!financeEnabled || isInitialStock || shopId)) {
+      onConfirm(qty, price, shopId, !financeEnabled || isInitialStock);
       resetForm();
       onOpenChange(false);
     }
@@ -138,16 +140,18 @@ export function AddStockDialog({
         </DialogHeader>
         
         <div className="space-y-4 py-4">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="initial-stock" className="text-sm">
-              Initial stock (no purchase record)
-            </Label>
-            <Switch
-              id="initial-stock"
-              checked={isInitialStock}
-              onCheckedChange={setIsInitialStock}
-            />
-          </div>
+          {financeEnabled && (
+            <div className="flex items-center justify-between">
+              <Label htmlFor="initial-stock" className="text-sm">
+                Initial stock (no purchase record)
+              </Label>
+              <Switch
+                id="initial-stock"
+                checked={isInitialStock}
+                onCheckedChange={setIsInitialStock}
+              />
+            </div>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="quantity">Quantity</Label>
@@ -161,7 +165,7 @@ export function AddStockDialog({
             />
           </div>
 
-          {!isInitialStock && (
+          {financeEnabled && !isInitialStock && (
             <>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -196,7 +200,7 @@ export function AddStockDialog({
                     <SelectValue placeholder="Select shop" />
                   </SelectTrigger>
                   <SelectContent>
-                    {shops.map((shop) => (
+                    {[...shops].sort((a, b) => a.name.localeCompare(b.name)).map((shop) => (
                       <SelectItem key={shop.id} value={shop.id}>
                         {shop.name}
                       </SelectItem>
@@ -214,7 +218,7 @@ export function AddStockDialog({
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={!quantity || parseInt(quantity, 10) <= 0 || (!isInitialStock && !shopId)}
+            disabled={!quantity || parseInt(quantity, 10) <= 0 || (financeEnabled && !isInitialStock && !shopId)}
           >
             Add Stock
           </Button>

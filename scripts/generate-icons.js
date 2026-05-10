@@ -1,76 +1,32 @@
-/**
- * Icon Generator Script
- * Run with: node scripts/generate-icons.js
- *
- * Requires: npm install canvas
- */
-
-import { createCanvas } from 'canvas';
-import { writeFileSync, mkdirSync, existsSync } from 'fs';
+import sharp from 'sharp';
+import { readFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const svg = readFileSync(join(__dirname, '..', 'public', 'icon.svg'));
+const resDir = join(__dirname, '..', 'android', 'app', 'src', 'main', 'res');
 
-const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
-const outputDir = join(__dirname, '..', 'public', 'icons');
+const sizes = [
+  { dir: 'mipmap-mdpi',    size: 48 },
+  { dir: 'mipmap-hdpi',    size: 72 },
+  { dir: 'mipmap-xhdpi',   size: 96 },
+  { dir: 'mipmap-xxhdpi',  size: 144 },
+  { dir: 'mipmap-xxxhdpi', size: 192 },
+];
 
-// Ensure output directory exists
-if (!existsSync(outputDir)) {
-  mkdirSync(outputDir, { recursive: true });
+for (const { dir, size } of sizes) {
+  const outDir = join(resDir, dir);
+  mkdirSync(outDir, { recursive: true });
+
+  await sharp(svg).resize(size, size).png().toFile(join(outDir, 'ic_launcher.png'));
+  await sharp(svg).resize(size, size).png().toFile(join(outDir, 'ic_launcher_round.png'));
+
+  // Adaptive icon foreground is 108dp — scale proportionally
+  const fgSize = Math.round(size * (108 / 48));
+  await sharp(svg).resize(fgSize, fgSize).png().toFile(join(outDir, 'ic_launcher_foreground.png'));
+
+  console.log(`✓ ${dir} (${size}px, fg ${fgSize}px)`);
 }
 
-function generateIcon(size) {
-  const canvas = createCanvas(size, size);
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const radius = size * 0.125;
-  ctx.fillStyle = '#0ea5e9';
-  ctx.beginPath();
-  ctx.roundRect(0, 0, size, size, radius);
-  ctx.fill();
-
-  // Scale factor
-  const scale = size / 512;
-
-  // Draw box icon
-  ctx.strokeStyle = 'white';
-  ctx.lineWidth = 24 * scale;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  // Main box
-  ctx.beginPath();
-  ctx.roundRect(96 * scale, 160 * scale, 320 * scale, 240 * scale, 16 * scale);
-  ctx.stroke();
-
-  // Handle
-  ctx.beginPath();
-  ctx.roundRect(176 * scale, 120 * scale, 160 * scale, 56 * scale, 8 * scale);
-  ctx.stroke();
-
-  // Lines inside box
-  ctx.beginPath();
-  ctx.moveTo(160 * scale, 240 * scale);
-  ctx.lineTo(352 * scale, 240 * scale);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(160 * scale, 310 * scale);
-  ctx.lineTo(288 * scale, 310 * scale);
-  ctx.stroke();
-
-  return canvas.toBuffer('image/png');
-}
-
-// Generate all sizes
-sizes.forEach(size => {
-  const buffer = generateIcon(size);
-  const filename = `icon-${size}.png`;
-  writeFileSync(join(outputDir, filename), buffer);
-  console.log(`Generated ${filename}`);
-});
-
-console.log('All icons generated!');
+console.log('Done!');

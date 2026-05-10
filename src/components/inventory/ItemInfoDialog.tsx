@@ -22,6 +22,7 @@ interface ItemInfoDialogProps {
   locations: Location[];
   purchases: PurchaseLog[];
   shops: Shop[];
+  financeEnabled?: boolean;
   onMoveLocation?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
@@ -36,6 +37,7 @@ export function ItemInfoDialog({
   locations,
   purchases,
   shops,
+  financeEnabled = true,
   onMoveLocation,
   onEdit,
   onDelete,
@@ -86,19 +88,21 @@ export function ItemInfoDialog({
 
         <div className="space-y-4">
           {/* Quick Stats */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className={financeEnabled ? "grid grid-cols-2 gap-3" : ""}>
             <div className="bg-secondary/50 rounded-lg p-3 text-center">
               <div className="text-2xl font-bold">{item.quantity}</div>
               <div className="text-xs text-muted-foreground">{unitLabel} in stock</div>
             </div>
-            <div className="bg-secondary/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold">{itemPurchases.length}</div>
-              <div className="text-xs text-muted-foreground">Purchases logged</div>
-            </div>
+            {financeEnabled && (
+              <div className="bg-secondary/50 rounded-lg p-3 text-center">
+                <div className="text-2xl font-bold">{itemPurchases.length}</div>
+                <div className="text-xs text-muted-foreground">Purchases logged</div>
+              </div>
+            )}
           </div>
 
           {/* Shop Price Comparison */}
-          {shopAverages.length > 0 && (
+          {financeEnabled && shopAverages.length > 0 && (
             <div className="py-2 border-t">
               <span className="text-sm font-medium block mb-2">Price by Shop</span>
               <div className="space-y-2">
@@ -131,11 +135,11 @@ export function ItemInfoDialog({
           )}
 
           {/* Recent Purchases */}
-          {itemPurchases.length > 0 && (
+          {financeEnabled && itemPurchases.length > 0 && (
             <div className="py-2 border-t">
               <span className="text-sm font-medium block mb-2">Purchase History</span>
               <div className="space-y-2 max-h-48 overflow-y-auto">
-                {itemPurchases.slice(0, 10).map((purchase, index) => {
+                {itemPurchases.slice(0, 10).map((purchase) => {
                   const shop = shops.find(s => s.id === purchase.shop);
                   return (
                     <div key={purchase.id} className="flex justify-between items-center text-sm py-1 border-b border-border/50 last:border-0">

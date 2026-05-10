@@ -10,6 +10,8 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { BackupRestoreSection } from './BackupRestoreSection';
@@ -21,6 +23,7 @@ interface SettingsDialogProps {
   unitTypes: UnitType[];
   locations: Location[];
   shops: Shop[];
+  financeEnabled: boolean;
   onAddCategory: (category: Category) => void;
   onRemoveCategory: (id: string) => void;
   onAddUnitType: (unit: UnitType) => void;
@@ -29,6 +32,7 @@ interface SettingsDialogProps {
   onRemoveLocation: (id: string) => void;
   onAddShop: (shop: Shop) => void;
   onRemoveShop: (id: string) => void;
+  onSetFinanceEnabled: (enabled: boolean) => void;
 }
 
 export function SettingsDialog({
@@ -38,6 +42,7 @@ export function SettingsDialog({
   unitTypes,
   locations,
   shops,
+  financeEnabled,
   onAddCategory,
   onRemoveCategory,
   onAddUnitType,
@@ -46,6 +51,7 @@ export function SettingsDialog({
   onRemoveLocation,
   onAddShop,
   onRemoveShop,
+  onSetFinanceEnabled,
 }: SettingsDialogProps) {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newUnitSingular, setNewUnitSingular] = useState('');
@@ -100,165 +106,146 @@ export function SettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Settings</DialogTitle>
         </DialogHeader>
-        
-        <Tabs defaultValue="categories" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="categories">Categories</TabsTrigger>
-            <TabsTrigger value="units">Units</TabsTrigger>
-            <TabsTrigger value="locations">Locations</TabsTrigger>
-            <TabsTrigger value="shops">Shops</TabsTrigger>
-            <TabsTrigger value="backup">Backup</TabsTrigger>
+
+        <Tabs defaultValue="general" orientation="vertical" className="flex gap-4 mt-1">
+          <TabsList className="flex flex-col h-auto w-32 shrink-0 bg-transparent gap-0.5 p-0 items-stretch">
+            <TabsTrigger value="general" className="justify-start px-3 py-2 text-sm">General</TabsTrigger>
+            <TabsTrigger value="categories" className="justify-start px-3 py-2 text-sm">Categories</TabsTrigger>
+            <TabsTrigger value="units" className="justify-start px-3 py-2 text-sm">Units</TabsTrigger>
+            <TabsTrigger value="locations" className="justify-start px-3 py-2 text-sm">Locations</TabsTrigger>
+            <TabsTrigger value="shops" className="justify-start px-3 py-2 text-sm">Shops</TabsTrigger>
+            <TabsTrigger value="backup" className="justify-start px-3 py-2 text-sm">Backup</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="categories" className="space-y-4 mt-4">
-            <div className="flex gap-2">
-              <Input
-                placeholder="Category name"
-                value={newCategoryName}
-                onChange={(e) => setNewCategoryName(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleAddCategory()}
-              />
-              <Button onClick={handleAddCategory} size="icon">
-                <Plus className="w-4 h-4" />
-              </Button>
-            </div>
-            <ScrollArea className="h-[200px]">
-              <div className="space-y-2">
-                {categories.map((cat) => (
-                  <div
-                    key={cat.id}
-                    className="flex items-center justify-between p-2 rounded-md bg-secondary/50"
-                  >
-                    <span>{cat.name}</span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                      onClick={() => onRemoveCategory(cat.id)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                ))}
+          <div className="flex-1 min-w-0">
+            <TabsContent value="general" className="mt-0 space-y-4">
+              <div className="flex items-center justify-between py-2">
+                <div>
+                  <Label className="text-sm font-medium">Finance tracking</Label>
+                  <p className="text-xs text-muted-foreground mt-0.5">Track prices, shops, and purchase history</p>
+                </div>
+                <Switch checked={financeEnabled} onCheckedChange={onSetFinanceEnabled} />
               </div>
-            </ScrollArea>
-          </TabsContent>
+            </TabsContent>
 
-          <TabsContent value="units" className="space-y-4 mt-4">
-            <div className="flex gap-2">
-              <Input
-                placeholder="Singular (e.g. Roll)"
-                value={newUnitSingular}
-                onChange={(e) => setNewUnitSingular(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleAddUnitType()}
-              />
-              <Input
-                placeholder="Plural (e.g. Rolls)"
-                value={newUnitPlural}
-                onChange={(e) => setNewUnitPlural(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleAddUnitType()}
-              />
-              <Button onClick={handleAddUnitType} size="icon">
-                <Plus className="w-4 h-4" />
-              </Button>
-            </div>
-            <ScrollArea className="h-[200px]">
-              <div className="space-y-2">
-                {unitTypes.map((unit) => (
-                  <div
-                    key={unit.id}
-                    className="flex items-center justify-between p-2 rounded-md bg-secondary/50"
-                  >
-                    <span>{unit.singular} / {unit.plural}</span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                      onClick={() => onRemoveUnitType(unit.id)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                ))}
+            <TabsContent value="categories" className="mt-0 space-y-3">
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Category name"
+                  value={newCategoryName}
+                  onChange={(e) => setNewCategoryName(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleAddCategory()}
+                />
+                <Button onClick={handleAddCategory} size="icon">
+                  <Plus className="w-4 h-4" />
+                </Button>
               </div>
-            </ScrollArea>
-          </TabsContent>
+              <ScrollArea className="h-[220px]">
+                <div className="space-y-2">
+                  {[...categories].sort((a, b) => a.name.localeCompare(b.name)).map((cat) => (
+                    <div key={cat.id} className="flex items-center justify-between p-2 rounded-md bg-secondary/50">
+                      <span className="text-sm">{cat.name}</span>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onRemoveCategory(cat.id)}>
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </TabsContent>
 
-          <TabsContent value="locations" className="space-y-4 mt-4">
-            <div className="flex gap-2">
-              <Input
-                placeholder="Location name"
-                value={newLocationName}
-                onChange={(e) => setNewLocationName(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleAddLocation()}
-              />
-              <Button onClick={handleAddLocation} size="icon">
-                <Plus className="w-4 h-4" />
-              </Button>
-            </div>
-            <ScrollArea className="h-[200px]">
-              <div className="space-y-2">
-                {locations.map((loc) => (
-                  <div
-                    key={loc.id}
-                    className="flex items-center justify-between p-2 rounded-md bg-secondary/50"
-                  >
-                    <span>{loc.name}</span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                      onClick={() => onRemoveLocation(loc.id)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                ))}
+            <TabsContent value="units" className="mt-0 space-y-3">
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Singular (e.g. Roll)"
+                  value={newUnitSingular}
+                  onChange={(e) => setNewUnitSingular(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleAddUnitType()}
+                />
+                <Input
+                  placeholder="Plural (e.g. Rolls)"
+                  value={newUnitPlural}
+                  onChange={(e) => setNewUnitPlural(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleAddUnitType()}
+                />
+                <Button onClick={handleAddUnitType} size="icon">
+                  <Plus className="w-4 h-4" />
+                </Button>
               </div>
-            </ScrollArea>
-          </TabsContent>
+              <ScrollArea className="h-[220px]">
+                <div className="space-y-2">
+                  {[...unitTypes].sort((a, b) => a.singular.localeCompare(b.singular)).map((unit) => (
+                    <div key={unit.id} className="flex items-center justify-between p-2 rounded-md bg-secondary/50">
+                      <span className="text-sm">{unit.singular} / {unit.plural}</span>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onRemoveUnitType(unit.id)}>
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </TabsContent>
 
-          <TabsContent value="shops" className="space-y-4 mt-4">
-            <div className="flex gap-2">
-              <Input
-                placeholder="Shop name"
-                value={newShopName}
-                onChange={(e) => setNewShopName(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleAddShop()}
-              />
-              <Button onClick={handleAddShop} size="icon">
-                <Plus className="w-4 h-4" />
-              </Button>
-            </div>
-            <ScrollArea className="h-[200px]">
-              <div className="space-y-2">
-                {shops.map((shop) => (
-                  <div
-                    key={shop.id}
-                    className="flex items-center justify-between p-2 rounded-md bg-secondary/50"
-                  >
-                    <span>{shop.name}</span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                      onClick={() => onRemoveShop(shop.id)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                ))}
+            <TabsContent value="locations" className="mt-0 space-y-3">
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Location name"
+                  value={newLocationName}
+                  onChange={(e) => setNewLocationName(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleAddLocation()}
+                />
+                <Button onClick={handleAddLocation} size="icon">
+                  <Plus className="w-4 h-4" />
+                </Button>
               </div>
-            </ScrollArea>
-          </TabsContent>
+              <ScrollArea className="h-[220px]">
+                <div className="space-y-2">
+                  {[...locations].sort((a, b) => a.name.localeCompare(b.name)).map((loc) => (
+                    <div key={loc.id} className="flex items-center justify-between p-2 rounded-md bg-secondary/50">
+                      <span className="text-sm">{loc.name}</span>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onRemoveLocation(loc.id)}>
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </TabsContent>
 
-          <TabsContent value="backup" className="mt-4">
-            <BackupRestoreSection />
-          </TabsContent>
+            <TabsContent value="shops" className="mt-0 space-y-3">
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Shop name"
+                  value={newShopName}
+                  onChange={(e) => setNewShopName(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleAddShop()}
+                />
+                <Button onClick={handleAddShop} size="icon">
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </div>
+              <ScrollArea className="h-[220px]">
+                <div className="space-y-2">
+                  {[...shops].sort((a, b) => a.name.localeCompare(b.name)).map((shop) => (
+                    <div key={shop.id} className="flex items-center justify-between p-2 rounded-md bg-secondary/50">
+                      <span className="text-sm">{shop.name}</span>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onRemoveShop(shop.id)}>
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </TabsContent>
+
+            <TabsContent value="backup" className="mt-0">
+              <BackupRestoreSection />
+            </TabsContent>
+          </div>
         </Tabs>
       </DialogContent>
     </Dialog>

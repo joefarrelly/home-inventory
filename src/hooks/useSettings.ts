@@ -26,6 +26,7 @@ interface Settings {
   unitTypes: UnitType[];
   locations: Location[];
   shops: Shop[];
+  financeEnabled: boolean;
 }
 
 const DEFAULT_LOCATIONS: Location[] = [
@@ -41,6 +42,7 @@ const DEFAULT_SETTINGS: Settings = {
   unitTypes: [...UNIT_TYPES],
   locations: DEFAULT_LOCATIONS,
   shops: DEFAULT_SHOPS,
+  financeEnabled: true,
 };
 
 export function useSettings() {
@@ -58,6 +60,7 @@ export function useSettings() {
           unitTypes: data.unitTypes || [...UNIT_TYPES],
           locations: data.locations || DEFAULT_LOCATIONS,
           shops: data.shops || DEFAULT_SHOPS,
+          financeEnabled: data.financeEnabled ?? true,
         });
       }
       setIsLoading(false);
@@ -138,6 +141,10 @@ export function useSettings() {
     }));
   }, []);
 
+  const setFinanceEnabled = useCallback((enabled: boolean) => {
+    setSettings(prev => ({ ...prev, financeEnabled: enabled }));
+  }, []);
+
   return {
     ...settings,
     isLoading,
@@ -149,5 +156,6 @@ export function useSettings() {
     removeLocation,
     addShop,
     removeShop,
+    setFinanceEnabled,
   };
 }

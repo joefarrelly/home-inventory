@@ -113,7 +113,7 @@ export function MoveLocationDialog({
   // Destination options exclude the source
   const destOptions = [
     { id: 'unassigned', name: 'Unassigned' },
-    ...locations.map(l => ({ id: l.id, name: l.name }))
+    ...[...locations].sort((a, b) => a.name.localeCompare(b.name)).map(l => ({ id: l.id, name: l.name }))
   ].filter(opt => opt.id !== fromLocation);
 
   const maxQty = getMaxQuantity();

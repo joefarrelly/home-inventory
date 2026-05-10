@@ -93,7 +93,7 @@ export function ItemFormDialog({
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
-                  {categories.map((cat) => (
+                  {[...categories].sort((a, b) => a.name.localeCompare(b.name)).map((cat) => (
                     <SelectItem key={cat.id} value={cat.id}>
                       {cat.name}
                     </SelectItem>
@@ -109,7 +109,7 @@ export function ItemFormDialog({
                   <SelectValue placeholder="Select unit" />
                 </SelectTrigger>
                 <SelectContent>
-                  {unitTypes.map((u) => (
+                  {[...unitTypes].sort((a, b) => a.singular.localeCompare(b.singular)).map((u) => (
                     <SelectItem key={u.id} value={u.id}>
                       {u.singular} / {u.plural}
                     </SelectItem>

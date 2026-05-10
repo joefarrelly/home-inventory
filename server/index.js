@@ -253,7 +253,7 @@ app.get('/api/export-csv', (req, res) => {
 app.get('/download/app.apk', (req, res) => {
   const apkPath = join(DATA_DIR, 'app.apk');
   if (existsSync(apkPath)) {
-    res.download(apkPath, 'HomeInventory.apk');
+    res.download(apkPath, 'Buttercup.apk');
   } else {
     res.status(404).json({ error: 'APK not available' });
   }

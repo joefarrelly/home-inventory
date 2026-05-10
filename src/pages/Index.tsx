@@ -30,6 +30,7 @@ const Index = () => {
     unitTypes,
     locations,
     shops,
+    financeEnabled,
     addCategory,
     removeCategory,
     addUnitType,
@@ -38,6 +39,7 @@ const Index = () => {
     removeLocation,
     addShop,
     removeShop,
+    setFinanceEnabled,
   } = useSettings();
   const { purchases, addPurchase } = usePurchaseHistory();
 
@@ -103,7 +105,7 @@ const Index = () => {
       });
       if (getUnassignedQuantity(item) > 0) locationIds.add('unassigned');
     });
-    return locations.filter(l => locationIds.has(l.id));
+    return locations.filter(l => locationIds.has(l.id)).sort((a, b) => a.name.localeCompare(b.name));
   }, [items, locations]);
 
   // Check if there are unassigned items
@@ -114,7 +116,7 @@ const Index = () => {
   // Get categories that have items
   const categoriesWithItems = useMemo(() => {
     const catIds = new Set(items.map(item => item.category));
-    return categories.filter(c => catIds.has(c.id));
+    return categories.filter(c => catIds.has(c.id)).sort((a, b) => a.name.localeCompare(b.name));
   }, [items, categories]);
 
   // Stock tab counts
@@ -292,22 +294,26 @@ const Index = () => {
                 <ClipboardCheck className="w-5 h-5 text-muted-foreground" />
                 <span className="font-medium">Chores</span>
               </Link>
-              <Link
-                to="/prices"
-                onClick={() => setIsMenuOpen(false)}
-                className="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-secondary/50 active:bg-secondary/80 transition-colors"
-              >
-                <PoundSterling className="w-5 h-5 text-muted-foreground" />
-                <span className="font-medium">Price Comparison</span>
-              </Link>
-              <Link
-                to="/history"
-                onClick={() => setIsMenuOpen(false)}
-                className="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-secondary/50 active:bg-secondary/80 transition-colors"
-              >
-                <History className="w-5 h-5 text-muted-foreground" />
-                <span className="font-medium">Purchase History</span>
-              </Link>
+              {financeEnabled && (
+                <Link
+                  to="/prices"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-secondary/50 active:bg-secondary/80 transition-colors"
+                >
+                  <PoundSterling className="w-5 h-5 text-muted-foreground" />
+                  <span className="font-medium">Price Comparison</span>
+                </Link>
+              )}
+              {financeEnabled && (
+                <Link
+                  to="/history"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="flex items-center gap-3 w-full p-3 rounded-lg hover:bg-secondary/50 active:bg-secondary/80 transition-colors"
+                >
+                  <History className="w-5 h-5 text-muted-foreground" />
+                  <span className="font-medium">Purchase History</span>
+                </Link>
+              )}
               <button
                 onClick={() => { setIsMenuOpen(false); handleExportCsv(); }}
                 className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-secondary/50 active:bg-secondary/80 transition-colors"
@@ -536,6 +542,7 @@ const Index = () => {
           unitTypes={unitTypes}
           locations={locations}
           shops={shops}
+          financeEnabled={financeEnabled}
           onAddCategory={addCategory}
           onRemoveCategory={removeCategory}
           onAddUnitType={addUnitType}
@@ -544,6 +551,7 @@ const Index = () => {
           onRemoveLocation={removeLocation}
           onAddShop={addShop}
           onRemoveShop={removeShop}
+          onSetFinanceEnabled={setFinanceEnabled}
         />
 
         <AddStockDialog
@@ -552,6 +560,7 @@ const Index = () => {
           itemName={addStockItem?.name || ''}
           shops={shops}
           onConfirm={handleAddStock}
+          financeEnabled={financeEnabled}
         />
 
         <RemoveStockDialog
@@ -579,6 +588,7 @@ const Index = () => {
           locations={locations}
           purchases={purchases}
           shops={shops}
+          financeEnabled={financeEnabled}
           onMoveLocation={() => {
             if (infoItem) {
               setMoveLocationItem(infoItem);
